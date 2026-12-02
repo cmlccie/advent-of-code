@@ -7,17 +7,17 @@
 # --------------------------------------------------------------------------------------
 
 .DEFAULT_GOAL := build
-.PHONY: tests tests-slow build
+.PHONY: tests tests-slow tests-benches build bench
 
-tests: tests-2015
+tests: tests-2026
 
-tests-slow: tests-slow-2015
+tests-slow: tests-slow-2026
 
-test-benches: tests-benches-2015
+tests-benches: tests-benches-2026
 
-build: build-2015
+build: build-2026
 
-bench: bench-2015
+bench: bench-2026
 
 # --------------------------------------------------------------------------------------
 # Repository Targets
@@ -27,6 +27,56 @@ bench: bench-2015
 
 make unlock:
 	git-crypt unlock
+
+
+# --------------------------------------------------------------------------------------
+# 2026 Targets - parallel Rust (2026/rust) and Java (2026/java) solutions
+# --------------------------------------------------------------------------------------
+
+.PHONY: tests-2026 tests-2026-rust tests-2026-java tests-slow-2026 tests-benches-2026 \
+	build-2026 build-2026-rust build-2026-java bench-2026 clean-2026 data-2026
+
+AOC_2026_GRADLE := cd 2026/java && ./gradlew --quiet
+
+tests-2026: tests-2026-rust tests-2026-java
+
+tests-2026-rust:
+	cargo test --package aoc26
+
+tests-2026-java:
+	$(AOC_2026_GRADLE) test
+
+tests-slow-2026:
+	cargo test --package aoc26 --features slow_tests
+	$(AOC_2026_GRADLE) testSlow
+
+tests-benches-2026:
+	cargo test --package aoc26 --benches
+
+build-2026: build-2026-rust build-2026-java
+
+build-2026-rust:
+	cargo build --package aoc26 --release
+	cd 2026 && ln -sf ../target/release/aoc26 aoc-rust
+
+build-2026-java:
+	$(AOC_2026_GRADLE) installDist
+	cd 2026 && ln -sf java/build/install/aoc26/bin/aoc26 aoc-java
+
+bench-2026:
+	cargo bench --package aoc26
+
+clean-2026:
+	cargo clean --package aoc26
+	$(AOC_2026_GRADLE) clean
+	rm -f 2026/aoc-rust 2026/aoc-java
+
+# Create empty data files for a day: make data-2026 DAY=1
+data-2026:
+	@test -n "$(DAY)" || (echo "usage: make data-2026 DAY=<n>" && exit 1)
+	mkdir -p 2026/data/day$(DAY)
+	cd 2026/data/day$(DAY) && touch example.txt example-part1-answer.txt example-part2-answer.txt \
+		input.txt input-part1-answer.txt input-part2-answer.txt
 
 
 # --------------------------------------------------------------------------------------

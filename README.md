@@ -1,5 +1,18 @@
 # Advent of Code
 
+## 2026
+
+Parallel solutions: each day is solved first in Rust ([`2026/rust/src`](2026/rust/src)) and then rewritten in Java ([`2026/java/src/main/java/aoc26`](2026/java/src/main/java/aoc26)). Both share the encrypted puzzle data in `2026/data/day<n>/` and the same test structure: example and input tests for each part, which skip until the data files exist.
+
+```bash
+make data-2026 DAY=1   # create empty data files for a day
+make tests-2026        # run the Rust and Java tests (or tests-2026-rust / tests-2026-java)
+make build-2026        # build 2026/aoc-rust and 2026/aoc-java
+cd 2026 && ./aoc-rust day1 part1 data/day1/input.txt
+```
+
+## 2024
+
 2024 Complete! 😎 Now I'm going back and refactoring, benchmarking, and performance tuning - just for fun and learning! 🤓
 
 You can find my **2024 Rust Solutions** in the [`2024/rust/src`](2024/rust/src) directory.
