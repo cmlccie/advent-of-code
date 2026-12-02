@@ -1,26 +1,61 @@
 use crate::Solution;
+use std::collections::HashMap;
 
 /*-------------------------------------------------------------------------------------------------
-  Day 1
+  Day 1: Dusty Shed
 -------------------------------------------------------------------------------------------------*/
 
 pub const SOLUTION: Solution = Solution {
-    title: "Day 1",
+    title: "Day 1: Dusty Shed",
     part1,
     part2,
 };
 
 pub fn part1(_input: &str) -> Option<String> {
-    None
+    let ids = parse(_input);
+    let counts_map = id_counts(&ids);
+    let mut counts: Vec<(Id, usize)> = counts_map.iter().map(|(&id, &count)| (id, count)).collect();
+
+    // Sort counts by descending order of count
+    counts.sort_by_key(|&(_, count)| std::cmp::Reverse(count));
+
+    let product_of_top_three = counts.iter().take(3).map(|&(id, _)| id).product::<Id>();
+
+    Some(format!("{:?}", product_of_top_three))
 }
 
 pub fn part2(_input: &str) -> Option<String> {
-    None
+    let ids = parse(_input);
+    let counts_map = id_counts(&ids);
+    let mut counts: Vec<(Id, usize)> = counts_map.iter().map(|(&id, &count)| (id, count)).collect();
+
+    // Sort counts by a ascending order of count
+    counts.sort_by_key(|&(_, count)| count);
+
+    let product_of_top_three = counts.iter().take(3).map(|&(id, _)| id).product::<Id>();
+
+    Some(format!("{:?}", product_of_top_three))
 }
 
 /*--------------------------------------------------------------------------------------
   Core
 --------------------------------------------------------------------------------------*/
+
+type Id = u64;
+
+fn parse(input: &str) -> Vec<Id> {
+    input
+        .lines()
+        .map(|line| line.parse::<Id>().unwrap())
+        .collect()
+}
+
+fn id_counts(ids: &[Id]) -> HashMap<Id, usize> {
+    ids.iter().fold(HashMap::new(), |mut acc, &id| {
+        *acc.entry(id).or_insert(0) += 1;
+        acc
+    })
+}
 
 /*-------------------------------------------------------------------------------------------------
   Tests
