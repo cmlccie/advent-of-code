@@ -4,6 +4,7 @@
 
 plugins {
     application
+    id("me.champeau.jmh") version "0.7.3"
 }
 
 group = "aoc26"
@@ -46,4 +47,17 @@ tasks.register<Test>("testSlow") {
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform()
     testLogging { events("passed", "skipped", "failed") }
+}
+
+/*--------------------------------------------------------------------------------------
+  Benchmarks
+--------------------------------------------------------------------------------------*/
+
+// Benchmarks every solution part whose puzzle input exists (`../data/day<n>/input.txt`).
+val dataDir = rootDir.resolve("../data").canonicalFile
+val benchDays = (1..12).filter { dataDir.resolve("day$it/input.txt").exists() }.map { "$it" }
+
+jmh {
+    benchmarkParameters.put("day", objects.listProperty<String>().value(benchDays))
+    jvmArgsAppend.add("-Daoc.data=$dataDir")
 }

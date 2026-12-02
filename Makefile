@@ -33,8 +33,10 @@ make unlock:
 # 2026 Targets - parallel Rust (2026/rust) and Java (2026/java) solutions
 # --------------------------------------------------------------------------------------
 
-.PHONY: tests-2026 tests-2026-rust tests-2026-java tests-slow-2026 tests-benches-2026 \
-	build-2026 build-2026-rust build-2026-java bench-2026 clean-2026 data-2026
+.PHONY: tests-2026 tests-2026-rust tests-2026-java tests-slow-2026 \
+	tests-benches-2026 tests-benches-2026-rust tests-benches-2026-java \
+	build-2026 build-2026-rust build-2026-java bench-2026 bench-2026-rust bench-2026-java \
+	clean-2026 data-2026
 
 AOC_2026_GRADLE := cd 2026/java && ./gradlew --quiet
 
@@ -50,8 +52,14 @@ tests-slow-2026:
 	cargo test --package aoc26 --features slow_tests
 	$(AOC_2026_GRADLE) testSlow
 
-tests-benches-2026:
+tests-benches-2026: tests-benches-2026-rust tests-benches-2026-java
+
+tests-benches-2026-rust:
 	cargo test --package aoc26 --benches
+
+# Compiles the JMH benchmarks (JMH has no quick run-once mode like Criterion's test mode).
+tests-benches-2026-java:
+	$(AOC_2026_GRADLE) jmhClasses
 
 build-2026: build-2026-rust build-2026-java
 
@@ -63,8 +71,14 @@ build-2026-java:
 	$(AOC_2026_GRADLE) installDist
 	cd 2026 && ln -sf java/build/install/aoc26/bin/aoc26 aoc-java
 
-bench-2026:
+bench-2026: bench-2026-rust bench-2026-java
+
+bench-2026-rust:
 	cargo bench --package aoc26
+
+# --rerun: Gradle otherwise skips the jmh task as up-to-date when nothing changed.
+bench-2026-java:
+	$(AOC_2026_GRADLE) jmh --rerun
 
 clean-2026:
 	cargo clean --package aoc26
