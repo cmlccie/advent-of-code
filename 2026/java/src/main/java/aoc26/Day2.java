@@ -4,13 +4,13 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /*-------------------------------------------------------------------------------------------------
-  Day 2
+  Day 2: Fulminating Farmland
 -------------------------------------------------------------------------------------------------*/
 
 public final class Day2 implements Solution {
     @Override
     public String title() {
-        return "Day 2";
+        return "Day 2: Fulminating Farmland";
     }
 
     @Override

@@ -5,11 +5,11 @@ use std::iter::once;
 use std::mem::replace;
 
 /*-------------------------------------------------------------------------------------------------
-  Day 2
+  Day 2: Fulminating Farmland
 -------------------------------------------------------------------------------------------------*/
 
 pub const SOLUTION: Solution = Solution {
-    title: "Day 2",
+    title: "Day 2: Fulminating Farmland",
     part1,
     part2,
 };
