@@ -64,7 +64,7 @@ fn waypoint_indices(input: &str) -> impl Iterator<Item = usize> {
     input.trim().bytes().map(waypoint_index)
 }
 
-/// Total distance travelled visiting each position in turn, starting from `START`.
+/// Total distance traveled visiting each position in turn, starting from `START`.
 fn route_distance(route: impl Iterator<Item = usize>) -> Distance {
     route
         .scan(START, |from, to| Some(distance(replace(from, to), to)))
