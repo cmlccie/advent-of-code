@@ -1,6 +1,8 @@
 use crate::Solution;
 use itertools::Itertools;
-use std::iter::repeat_n;
+use std::array::from_fn;
+use std::iter::once;
+use std::mem::replace;
 
 /*-------------------------------------------------------------------------------------------------
   Day 2
@@ -13,64 +15,65 @@ pub const SOLUTION: Solution = Solution {
 };
 
 pub fn part1(input: &str) -> Option<String> {
-    // Start on red (r) as the first waypoint
-    let waypoints = format!("r{}", input);
-    waypoints
-        .trim()
-        .chars()
-        .tuple_windows()
-        .map(|(a, b)| distance(a, b))
-        .sum::<Distance>()
-        .to_string()
-        .into()
+    route_distance(waypoint_indices(input)).to_string().into()
 }
 
 pub fn part2(input: &str) -> Option<String> {
-    let mut waypoint_count: [usize; 6] = [0; 6];
-    for c in input.trim().chars() {
-        waypoint_count[waypoint_index(c)] += 1;
-    }
+    let positions: Vec<usize> = waypoint_indices(input).collect();
+    let counts: [Count; WAYPOINT_COUNT] =
+        from_fn(|w| positions.iter().filter(|&&p| p == w).count() as Count);
 
-    let optimized_program: String = repeat_n('r', waypoint_count[0])
-        .chain(repeat_n('v', waypoint_count[5]))
-        .chain(repeat_n('b', waypoint_count[4]))
-        .chain(repeat_n('g', waypoint_count[3]))
-        .chain(repeat_n('y', waypoint_count[2]))
-        .chain(repeat_n('o', waypoint_count[1]))
-        .collect();
-
-    part1(&optimized_program)
+    // Visit each waypoint's group in this order. Within a group every step after the first is a
+    // full turn, so the total only depends on the counts, not on materializing the route.
+    const ORDER: [usize; WAYPOINT_COUNT] = [0, 5, 4, 3, 2, 1]; // r, v, b, g, y, o
+    once(START)
+        .chain(ORDER.into_iter().filter(|&p| counts[p] > 0))
+        .tuple_windows()
+        .map(|(from, to)| distance(from, to) + FULL_TURN * (counts[to] - 1))
+        .sum::<Distance>()
+        .to_string()
+        .into()
 }
 
 /*--------------------------------------------------------------------------------------
   Core
 --------------------------------------------------------------------------------------*/
 
+type Count = u64;
 type Distance = u64;
 
-fn waypoint_index(c: char) -> usize {
+/// Waypoints sit on a dial in the order r, o, y, g, b, v, which only turns forward.
+const START: usize = 0; // r
+const WAYPOINT_COUNT: usize = 6;
+const FULL_TURN: Distance = WAYPOINT_COUNT as Distance;
+
+fn waypoint_index(c: u8) -> usize {
     match c {
-        'r' => 0,
-        'o' => 1,
-        'y' => 2,
-        'g' => 3,
-        'b' => 4,
-        'v' => 5,
-        _ => panic!("Invalid waypoint character: {:?}", c),
+        b'r' => 0,
+        b'o' => 1,
+        b'y' => 2,
+        b'g' => 3,
+        b'b' => 4,
+        b'v' => 5,
+        _ => panic!("Invalid waypoint character: {:?}", c as char),
     }
 }
 
-const WAYPOINT_DISTANCE: [[Distance; 6]; 6] = [
-    [6, 1, 2, 3, 4, 5],
-    [5, 6, 1, 2, 3, 4],
-    [4, 5, 6, 1, 2, 3],
-    [3, 4, 5, 6, 1, 2],
-    [2, 3, 4, 5, 6, 1],
-    [1, 2, 3, 4, 5, 6],
-];
+/// Returns an iterator over the waypoint indices in the input string.
+fn waypoint_indices(input: &str) -> impl Iterator<Item = usize> {
+    input.trim().bytes().map(waypoint_index)
+}
 
-fn distance(from: char, to: char) -> Distance {
-    WAYPOINT_DISTANCE[waypoint_index(from)][waypoint_index(to)]
+/// Total distance travelled visiting each position in turn, starting from `START`.
+fn route_distance(route: impl Iterator<Item = usize>) -> Distance {
+    route
+        .scan(START, |from, to| Some(distance(replace(from, to), to)))
+        .sum()
+}
+
+/// Forward steps from one waypoint to the next; returning to the same waypoint is a full turn.
+fn distance(from: usize, to: usize) -> Distance {
+    ((to + WAYPOINT_COUNT - 1 - from) % WAYPOINT_COUNT + 1) as Distance
 }
 
 /*-------------------------------------------------------------------------------------------------
