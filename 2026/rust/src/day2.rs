@@ -1,4 +1,6 @@
 use crate::Solution;
+use itertools::Itertools;
+use std::iter::repeat_n;
 
 /*-------------------------------------------------------------------------------------------------
   Day 2
@@ -10,17 +12,66 @@ pub const SOLUTION: Solution = Solution {
     part2,
 };
 
-pub fn part1(_input: &str) -> Option<String> {
-    None
+pub fn part1(input: &str) -> Option<String> {
+    // Start on red (r) as the first waypoint
+    let waypoints = format!("r{}", input);
+    waypoints
+        .trim()
+        .chars()
+        .tuple_windows()
+        .map(|(a, b)| distance(a, b))
+        .sum::<Distance>()
+        .to_string()
+        .into()
 }
 
-pub fn part2(_input: &str) -> Option<String> {
-    None
+pub fn part2(input: &str) -> Option<String> {
+    let mut waypoint_count: [usize; 6] = [0; 6];
+    for c in input.trim().chars() {
+        waypoint_count[waypoint_index(c)] += 1;
+    }
+
+    let optimized_program: String = repeat_n('r', waypoint_count[0])
+        .chain(repeat_n('v', waypoint_count[5]))
+        .chain(repeat_n('b', waypoint_count[4]))
+        .chain(repeat_n('g', waypoint_count[3]))
+        .chain(repeat_n('y', waypoint_count[2]))
+        .chain(repeat_n('o', waypoint_count[1]))
+        .collect();
+
+    part1(&optimized_program)
 }
 
 /*--------------------------------------------------------------------------------------
   Core
 --------------------------------------------------------------------------------------*/
+
+type Distance = u64;
+
+fn waypoint_index(c: char) -> usize {
+    match c {
+        'r' => 0,
+        'o' => 1,
+        'y' => 2,
+        'g' => 3,
+        'b' => 4,
+        'v' => 5,
+        _ => panic!("Invalid waypoint character: {:?}", c),
+    }
+}
+
+const WAYPOINT_DISTANCE: [[Distance; 6]; 6] = [
+    [6, 1, 2, 3, 4, 5],
+    [5, 6, 1, 2, 3, 4],
+    [4, 5, 6, 1, 2, 3],
+    [3, 4, 5, 6, 1, 2],
+    [2, 3, 4, 5, 6, 1],
+    [1, 2, 3, 4, 5, 6],
+];
+
+fn distance(from: char, to: char) -> Distance {
+    WAYPOINT_DISTANCE[waypoint_index(from)][waypoint_index(to)]
+}
 
 /*-------------------------------------------------------------------------------------------------
   Tests

@@ -8,6 +8,7 @@ slow_tests = []
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
+itertools = "0.15.0"
 log = "0.4.35"
 stderrlog = "0.6.0"
 
