@@ -7,10 +7,13 @@ edition = "2024"
 slow_tests = []
 
 [dependencies]
+anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
 itertools = "0.15.0"
 log = "0.4.35"
+num = "0.4.3"
 stderrlog = "0.6.0"
+strum = { version = "0.28.0", features = ["derive"]}
 
 [dev-dependencies]
 criterion = { version = "0.8.2", features = ["html_reports"] }
